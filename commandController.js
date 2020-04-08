@@ -55,7 +55,7 @@ const commandController = function () {
                 catch(error) {
                     //If command produces error, log it and send generic error to channel.
                     console.log(error);
-                    message.channel.send(`Something broke when you used the !${command} command.`);
+                    message.channel.send(error.toString().replace('Error: ', ''));
                 }
             } else {
                 //If command does not exist (in availableCommands) send not valid error

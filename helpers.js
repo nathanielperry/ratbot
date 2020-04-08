@@ -1,4 +1,4 @@
-export default {
+module.exports = {
     construct(proto, object) {
         return Object.assign(Object.create(proto), object);
     },

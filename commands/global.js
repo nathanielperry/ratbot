@@ -9,33 +9,33 @@ const testClose = function() {
 }
 
 module.exports = {
-    test: {
-        description: `Just a test command! Nothing to see here!`,
-        help: `
-            Just a test command! Nothing to see here!
-        `,
-        hide: true,
-        run(message, arg) {
-            message.channel.send('You ran the test command! Good job!');
-            if (arg === 'error') {
-                throw "Generated a fake error!";
-            }
+    // test: {
+    //     description: `Just a test command! Nothing to see here!`,
+    //     help: `
+    //         Just a test command! Nothing to see here!
+    //     `,
+    //     hide: true,
+    //     run(message, arg) {
+    //         message.channel.send('You ran the test command! Good job!');
+    //         if (arg === 'error') {
+    //             throw "Generated a fake error!";
+    //         }
 
-            if (arg === 'dm') {
-                sendControllerDM(message.author, {
-                    description: 'Test message',
-                    commands: [
-                        { command: 'test', help: 'Run basic test command.', callback: testCallback },
-                        { command: 'close', help: 'Close this controller.', callback: testClose },
-                    ],
-                    buttons: [
-                        { name: 'Button Test', callback: (message) => testCallback(message, 'button') },
-                        { emoji: '🚫', name: 'Close Test', callback: testClose },
-                    ]
-                });
-            }
-        }
-    },
+    //         if (arg === 'dm') {
+    //             sendControllerDM(message.author, {
+    //                 description: 'Test message',
+    //                 commands: [
+    //                     { command: 'test', help: 'Run basic test command.', callback: testCallback },
+    //                     { command: 'close', help: 'Close this controller.', callback: testClose },
+    //                 ],
+    //                 buttons: [
+    //                     { name: 'Button Test', callback: (message) => testCallback(message, 'button') },
+    //                     { emoji: '🚫', name: 'Close Test', callback: testClose },
+    //                 ]
+    //             });
+    //         }
+    //     }
+    // },
     help: {
         description: `List all commands or read about command usage.`,
         help: `
