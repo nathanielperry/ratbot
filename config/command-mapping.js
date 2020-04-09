@@ -3,7 +3,8 @@ const global = require('../commands/global');
 const admin = require('../commands/admin');
 const luck = require('../commands/luck');
 
-const strain = require('../commands/rat/strain-rpg/basic')
+const strain = require('../commands/rat/strain-rpg/basic');
+const strainGM = require('../commands/rat/strain-rpg/gm');
 
 module.exports = {
     commandGroups: [
@@ -30,6 +31,14 @@ module.exports = {
                 strain
             ],
             context: ['strain-rpg'],
+        },
+        {
+            name: 'Strain GM Commands',
+            commands: [
+                strainGM
+            ],
+            context: ['strain-rpg'],
+            roles: ['Admins'],
         }
     ]
 }

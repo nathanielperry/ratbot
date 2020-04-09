@@ -1,21 +1,5 @@
-const { randInt } = require('./../../../helpers');
-
-const gameState = {
-    characters: [],
-    retired: [],
-}
-
-const getCharacterByUserID = function(id, errorOnFail = true) {
-    const character = gameState.characters.find(char => char.userID === id);
-    if (!character && errorOnFail) {
-        throw Error(`You do not have a character yet! Join the game first with the !join command.`);
-    }
-    return character;
-}
-
-const constrainInt = function(num, min, max) {
-    return Math.min(Math.max(parseInt(num), min), max);
-}
+const { randInt, constrainInt } = require('./../../../helpers');
+const { getCharacterByUserID, createCharacter } = require('./strain');
 
 const getDegreeOfSuccess = function(diceResult, stress, mode) {
     const successTable = [
@@ -86,122 +70,7 @@ module.exports = {
             Use !retire command to remove character and leave game.
         `,
         run(message) {
-            const character = getCharacterByUserID(message.author.id, false);
-
-            //Check for existing character
-            if (character) {
-                throw Error(`Character '${character.name}' already exists for <@${message.author.id}>. Use !retire command first to remove existing character.`);
-            }
-
-            gameState.characters.push({
-                userID: message.author.id,
-                name: 'Unnamed Character',
-                description: '',
-                stress: 3,
-                doom: 10,
-                boons: {
-                    items: [],
-                    specialties: [],
-                },
-                setName(value) {
-                    this.name = value;
-                    return this;
-                },
-                setDescription(value) {
-                    this.description = value;
-                    return this;
-                },
-                addBoon(type, name, rank) {
-                    if (!this.boons[type]) {
-                        throw Error(`Boon type ${type} does not exist in ${type}.`);
-                    }
-                    this.boons[type].push({
-                        name,
-                        rank
-                    });
-                    return this;
-                },
-                removeBoon(type, name) {
-                    if (!this.boons[type]) {
-                        throw Error(`Boon type ${type} does not exist.`);
-                    }
-                    const foundBoon =  this.boons[type].findIndex(boon => boon.name === name);
-
-                    if(foundBoon < 0) {
-                        throw Error(`'${name}' does not exist in ${type}.`);
-                    }
-
-                    this.boons[type].splice(foundBoon, 1);
-                    return this;
-                },
-                modifyBoons(operation, type, boonString) {
-                    const boonWithRankRegEx = /(.+)\((\d)\)/;
-                    let name, rank, result;
-
-                    if (boonString.match(boonWithRankRegEx)) {
-                        const captureGroups = boonWithRankRegEx.exec(boonString);
-                        name = captureGroups[1];
-                        rank = captureGroups[2];
-                    } else {
-                        name = boonString;
-                        rank = 1;
-                    }
-
-                    name = name.trim();
-
-                    if (operation === 'add') {
-                        this.addBoon(type, name, rank);
-                        result = `Successfully added ${name} to ${type}.`;
-                    } else if (operation === 'remove') {
-                        this.removeBoon(type, name);
-                        result = `Successfully removed ${name} from ${type}.`;
-                    } else if (operation === 'list') {
-                        result =
-                            `${this.name}'s ${type}:\n`
-                            + this.getBoonList(type);
-                    } else {
-                        throw Error(`${operation} is not a valid operation.`);
-                    }
-
-                    return result;
-                },
-                getBoonList(type) {
-                    if (!['specialties', 'items'].includes(type)) {
-                        throw Error(`${type} is not a valid boon type.`);
-                    }
-
-                    if (this.boons[type].length < 1) {
-                        return `None.`;
-                    }
-
-                    return this.boons[type].map(boon => {
-                        return `${boon.name}${boon.rank > 1 ? ` ${boon.rank}` : ``}`;
-                    }).join(`, `)
-                },
-                changeStress(num) {
-                    let newStress = this.stress + num;
-                    if (newStress > 9) {
-                        //If over 9 stress, add 5 doom for each stress over 9
-                        this.changeDoom((newStress - 9) * 5);
-                    }
-                    //Set new stress value (min 3, max 9)
-                    this.stress = constrainInt(newStress, 3, 9);
-                    return this;
-                },
-                changeDoom(num) {
-                    let newDoom = this.doom + num;
-                    this.doom = constrainInt(newDoom, 10, 100);
-                    return this;
-                },
-                retire() {
-                    gameState.retired.push(
-                        gameState.characters.splice(
-                            gameState.characters.indexOf(this), 1
-                        )
-                    );
-                }
-            });
-
+            const character = createCharacter(message.author.id);
             message.channel.send(`Created new blank character for <@${message.author.id}>`);
         }
     },
@@ -380,9 +249,8 @@ module.exports = {
             }
 
             message.channel.send(
-                `${c.name}`
+                `${c.name} - Stress: ${c.stress}, Doom: ${c.doom}`
                 + `${c.description ? `\n${c.description}` : ``}`
-                + `\n\nStress: ${c.stress}, Doom: ${c.doom}`
                 + `\n\nSpecialties:\n${c.getBoonList('specialties')}`
                 + `\n\nItems:\n${c.getBoonList('items')}`,
                 { code: true }
