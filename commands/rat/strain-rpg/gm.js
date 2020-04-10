@@ -1,4 +1,5 @@
 const { getCharacterByUserID, saveGameState, loadGameState } = require('./strain');
+const { throwCommandError } = require('./../../../commandHelpers');
 
 const getArgsWithMentionRemoved = function(args) {
     return args.filter(arg => !arg.match(/\<\@.+\>/));
@@ -7,7 +8,7 @@ const getArgsWithMentionRemoved = function(args) {
 const getMentionedUser = function(message) {
     const user = message.mentions.users.first();
     if (!user) {
-        throw Error("User not specified.");
+        throwCommandError("User not specified.");
     }
     return user;
 }

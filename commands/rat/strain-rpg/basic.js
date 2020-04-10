@@ -1,4 +1,5 @@
 const { randInt, constrainInt } = require('./../../../helpers');
+const { throwCommandError } = require('./../../../commandHelpers');
 const { getCharacterByUserID, createCharacter } = require('./strain');
 
 const getDegreeOfSuccess = function(diceResult, stress, mode) {
@@ -23,7 +24,7 @@ const getDegreeOfSuccess = function(diceResult, stress, mode) {
 
 const skillTest = function(character, numDice, mod = 0, mode = 0) {
     if (numDice < 1) {
-        throw Error("Must roll 1 or more dice.")
+        throwCommandError("Must roll 1 or more dice.")
     }
 
     //Create array of size numDice
@@ -54,7 +55,7 @@ const skillTest = function(character, numDice, mod = 0, mode = 0) {
     }
 
     const resultString = 
-        `~\nCurrent Stress: ${initialStress}`
+        `Current Stress: ${initialStress}`
         + `${ mode < 0 ? `\nDisadvantaged` : mode > 0 ? `\nAdvantaged` : ``}`
         + `\nRolled ${diceResults.join(', ')}. ${mod ? `\n${highest} + ${mod} = ${diceResult}!` : ''}`
         + `\n**${successDegree}**`
@@ -145,7 +146,7 @@ module.exports = {
         run(message, arg, mode = 0) {
             const rollOptionsRegEx = /(\d)(\+(\d))?/;
             if (!arg || !arg.match(rollOptionsRegEx)) {
-                throw Error("Invalid format for skill test.");
+                throwCommandError("Invalid format for skill test.");
             }
 
             const character = getCharacterByUserID(message.author.id);
@@ -155,10 +156,13 @@ module.exports = {
             const modifier = parseInt(RegExResults[3]) || 0;
 
             if (numDice > 3) {
-                throw Error("You may not roll more than 3 dice in a skill test.");
+                throwCommandError("You may not roll more than 3 dice in a skill test.");
             }
 
-            message.channel.send(skillTest(character, numDice, modifier, mode));
+            message.channel.send(
+                skillTest(character, numDice, modifier, mode),
+                { code: true }
+            );
         }
     },
     atest: {
@@ -245,7 +249,7 @@ module.exports = {
             const id = mention ? mention.id : message.author.id;
             const c = getCharacterByUserID(id, false);
             if (!c) {
-                throw Error(`No active character found for <@${id}>.`);
+                throwCommandError(`No active character found for <@${id}>.`);
             }
 
             message.channel.send(

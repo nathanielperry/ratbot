@@ -1,4 +1,5 @@
 const { randInt, constrainInt } = require('./../../../helpers');
+const { throwCommandError } = require('./../../../commandHelpers');
 const fs = require('fs');
 
 let gameState = {
@@ -22,7 +23,7 @@ const characterMethods = {
     },
     addBoon(type, name, rank) {
         if (!this.boons[type]) {
-            throw Error(`Boon type ${type} does not exist in ${type}.`);
+            throwCommandError(`Boon type ${type} does not exist in ${type}.`);
         }
         this.boons[type].push({
             name,
@@ -32,12 +33,12 @@ const characterMethods = {
     },
     removeBoon(type, name) {
         if (!this.boons[type]) {
-            throw Error(`Boon type ${type} does not exist.`);
+            throwCommandError(`Boon type ${type} does not exist.`);
         }
         const foundBoon =  this.boons[type].findIndex(boon => boon.name === name);
 
         if(foundBoon < 0) {
-            throw Error(`'${name}' does not exist in ${type}.`);
+            throwCommandError(`'${name}' does not exist in ${type}.`);
         }
 
         this.boons[type].splice(foundBoon, 1);
@@ -69,14 +70,14 @@ const characterMethods = {
                 `${this.name}'s ${type}:\n`
                 + this.getBoonList(type);
         } else {
-            throw Error(`${operation} is not a valid operation.`);
+            throwCommandError(`${operation} is not a valid operation.`);
         }
 
         return result;
     },
     getBoonList(type) {
         if (!['specialties', 'items'].includes(type)) {
-            throw Error(`${type} is not a valid boon type.`);
+            throwCommandError(`${type} is not a valid boon type.`);
         }
 
         if (this.boons[type].length < 1) {
@@ -136,7 +137,7 @@ const loadGameState = function() {
 const getCharacterByUserID = function(id, errorOnFail = true) {
     const character = gameState.characters.find(char => char.userID === id);
     if (!character && errorOnFail) {
-        throw Error(`You do not have a character yet! Join the game first with the !join command.`);
+        throwCommandError(`You do not have a character yet! Join the game first with the !join command.`);
     }
     return character;
 }
@@ -146,7 +147,7 @@ const createCharacter = function(userID) {
 
     //Check for existing character
     if (character) {
-        throw Error(`Character '${character.name}' already exists for <@${userID}>. Use !retire command first to remove existing character.`);
+        throwCommandError(`Character '${character.name}' already exists for <@${userID}>. Use !retire command first to remove existing character.`);
     }
 
     character = {
