@@ -55,7 +55,7 @@ const skillTest = function(character, numDice, mod = 0, mode = 0) {
     }
 
     const resultString = 
-        `Current Stress: ${initialStress}`
+        `~\nCurrent Stress: ${initialStress}`
         + `${ mode < 0 ? `\nDisadvantaged` : mode > 0 ? `\nAdvantaged` : ``}`
         + `\nRolled ${diceResults.join(', ')}. ${mod ? `\n${highest} + ${mod} = ${diceResult}!` : ''}`
         + `\n**${successDegree}**`
@@ -160,8 +160,7 @@ module.exports = {
             }
 
             message.channel.send(
-                skillTest(character, numDice, modifier, mode),
-                { code: true }
+                skillTest(character, numDice, modifier, mode)
             );
         }
     },
