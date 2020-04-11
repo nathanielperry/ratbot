@@ -12,7 +12,7 @@ setInterval(() => {
     saveGameState();
 }, 60000);
 
-const characterMethods = {
+const characterPrototype = {
     setName(value) {
         this.name = value;
         return this;
@@ -23,7 +23,7 @@ const characterMethods = {
     },
     addBoon(type, name, rank) {
         if (!this.boons[type]) {
-            throwCommandError(`Boon type ${type} does not exist in ${type}.`);
+            throwCommandError(`Boon type '${type}' does not exist.`);
         }
         this.boons[type].push({
             name,
@@ -129,7 +129,7 @@ const loadGameState = function() {
         gameState = JSON.parse(data);
         //Re-apply methods to parsed JSON characters (Yes this is super hacky)
         gameState.characters.forEach(character => {
-            character = Object.assign(character, characterMethods);
+            character = Object.create(characterPrototype, character);
         });
     });
 }
@@ -150,7 +150,7 @@ const createCharacter = function(userID) {
         throwCommandError(`Character '${character.name}' already exists for <@${userID}>. Use !retire command first to remove existing character.`);
     }
 
-    character = {
+    characterProperties = {
         userID: userID,
         name: 'Unnamed Character',
         description: '',
@@ -162,9 +162,9 @@ const createCharacter = function(userID) {
         }
     };
     
-    //Apply methods to new character.
-    //TODO: Rewrite chracter generation to avoid this workaround
-    gameState.characters.push(Object.assign(character, characterMethods));
+    const characterObject = Object.assign(Object.create(characterPrototype), characterProperties);
+    gameState.characters.push(characterObject);
+    return characterObject;
 }
 
 module.exports = {

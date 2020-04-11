@@ -30,14 +30,14 @@ module.exports = {
             commands: [
                 strain
             ],
-            context: ['strain-rpg'],
+            context: ['strain-rpg', /bot/],
         },
         {
             name: 'Strain GM Commands',
             commands: [
                 strainGM
             ],
-            context: ['strain-rpg'],
+            context: ['strain-rpg', /bot/],
             roles: ['Admins'],
         }
     ]
