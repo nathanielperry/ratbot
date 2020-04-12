@@ -44,36 +44,46 @@ const characterPrototype = {
         this.boons[type].splice(foundBoon, 1);
         return this;
     },
-    modifyBoons(operation, type, boonString) {
-        const boonWithRankRegEx = /(.+)\((\d)\)/;
-        let name, rank, result;
-
-        if (boonString.match(boonWithRankRegEx)) {
-            const captureGroups = boonWithRankRegEx.exec(boonString);
-            name = captureGroups[1];
-            rank = captureGroups[2];
-        } else {
-            name = boonString;
-            rank = 1;
+    modifyBoons(type, name, rank) {
+        if (!['specialties', 'items'].includes(type)) {
+            throwCommandError(`Boon type ${type} does not exist.`);
         }
 
-        name = name.trim();
-
-        if (operation === 'add') {
-            this.addBoon(type, name, rank);
-            result = `Successfully added ${name} to ${type}.`;
-        } else if (operation === 'remove') {
-            this.removeBoon(type, name);
-            result = `Successfully removed ${name} from ${type}.`;
-        } else if (operation === 'list') {
-            result =
-                `${this.name}'s ${type}:\n`
-                + this.getBoonList(type);
-        } else {
-            throwCommandError(`${operation} is not a valid operation.`);
+        if (!name) {
+            throwCommandError("Name must not be blank.");
+        }
+        if (rank && !rank.toString().match(/^[0-5]$/)) {
+            throwCommandError("Rank must be a digit between 0 and 5");
         }
 
-        return result;
+        const newName = name.trim().toLowerCase();
+        const newRank = parseInt(rank);
+    
+        const existingBoon = this.boons[type].find(boon => {
+            return boon.name.toLowerCase() === newName;
+        });
+
+        if (existingBoon) {
+            if (!rank) {
+                throwCommandError(`${newName} already exists. Must include rank to modify, or rank 0 to remove.`);
+            }
+
+            if (newRank === 0) {
+                this.removeBoon(type, newName);
+                return `Successfully removed ${name} from ${type}.`;
+            } else {
+                if (existingBoon.rank === newRank) {
+                    throwCommandError(`${newName} already exists at rank: ${newRank}.`);
+                } else {
+                    const oldRank = existingBoon.rank;
+                    existingBoon.rank = newRank;
+                    return `Successfully updated ${newName} rank from ${oldRank} to ${newRank}.`;
+                }
+            }
+        } else {
+            this.addBoon(type, newName, newRank);
+            return `Successfully added ${name} to ${type}.`;
+        }
     },
     getBoonList(type) {
         if (!['specialties', 'items'].includes(type)) {
@@ -129,7 +139,7 @@ const loadGameState = function() {
         gameState = JSON.parse(data);
         //Re-apply methods to parsed JSON characters (Yes this is super hacky)
         gameState.characters.forEach(character => {
-            character = Object.create(characterPrototype, character);
+            character = Object.assign(character, characterPrototype);
         });
     });
 }

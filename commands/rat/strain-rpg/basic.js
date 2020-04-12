@@ -2,6 +2,19 @@ const { randInt, constrainInt } = require('./../../../helpers');
 const { throwCommandError } = require('./../../../commandHelpers');
 const { getCharacterByUserID, createCharacter } = require('./strain');
 
+const modifyBoon = function(message, type, args) {
+    const rank = args[args.length - 1].match(/\d/) 
+        ? args[args.length - 1]
+        : 1;
+    const name = args[args.length - 1].match(/\d/)
+        ? args.slice(0, args.length - 1).join(' ') 
+        : args.join(' ');
+    
+    const character = getCharacterByUserID(message.author.id);
+    const result = character.modifyBoons(type, name, rank);
+    message.channel.send(result);
+}
+
 const getDegreeOfSuccess = function(diceResult, stress, mode) {
     const successTable = [
         'Disaster..',
@@ -105,34 +118,27 @@ module.exports = {
         }
     },
     spec: {
-        description: `Add or remove specialties to your character.`,
+        description: `Add, remove, or modify specialties for your character.`,
         help: `
             Add or remove specialties to your character at any rank.
-            e.g. "!spec add Acrobatics(2)"
-            or "!spec remove Comedian"
+            e.g. "!spec Acrobatics 2"
+            To remove, set rank to 0, e.g. "!spec Comedian 0"
             If no rank is specified specialty will be added at rank 1.
         `,
-        run(message, operation, ...args) {
-            const boonString = args.join(' ');
-            const character = getCharacterByUserID(message.author.id);
-            message.channel.send(character.modifyBoons(operation, 'specialties', boonString),
-                { code: operation === 'list'}
-            );
+        run(message, ...args) {
+            modifyBoon(message, 'specialties', args);
         }
     },
     item: {
-        description: `Add or remove items from your character's inventory.`,
+        description: `Add, remove, or modify items from your character's inventory.`,
         help: `
-            Add or remove an item.
-            e.g. "!item add Fine Blade (3)" or "!item remove glasses"
-            If no rank is specified specialty will be added at rank 1.
+            Add, remove, or modify items from your inventory at any rank.
+            e.g. "!item Spatula 2"
+            To remove, set rank to 0, e.g. "!item MacGuffin 0"
+            If no rank is specified, item will be added at rank 1.
         `,
-        run(message, operation, ...args) {
-            const boonString = args.join(' ');
-            const character = getCharacterByUserID(message.author.id);
-            message.channel.send(character.modifyBoons(operation, 'items', boonString),
-                { code: operation === 'list'}
-            );
+        run(message, ...args) {
+            modifyBoon(message, 'items', args);
         }
     },
     test: {
