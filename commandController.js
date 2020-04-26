@@ -1,4 +1,4 @@
-const { getCommandAndArgs, throwCommandError } = require('./commandHelpers');
+const { throwCommandError, getCommandAndArgs } = require('./commandHelpers');
 const { commandGroups } = require('./config/command-mapping');
 
 const commandController = function () {

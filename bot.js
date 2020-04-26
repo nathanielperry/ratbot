@@ -1,9 +1,11 @@
+
 require('dotenv').config({
     path: `./config/.env.${process.env.NODE_ENV}`
 });
 
 const Discord = require('discord.js');
 const commandController = require('./commandController');
+const { fetchMessageById } = require('./commandHelpers');
 
 const cmd = commandController();
 const client = new Discord.Client();
@@ -15,6 +17,25 @@ client.on('ready', () => {
     client.guilds.forEach((guild) => {
         console.log(` - ${guild.name}`);
     });
+
+    const guild = client.guilds.first();
+    const initialRole = guild.roles.find(r => r.name === 'Initiated');
+
+    const rulesMsg = fetchMessageById(guild, '702955072899907617')
+    .then(msg => {
+        const collector = msg.createReactionCollector((reaction, user) => {
+            if (reaction.emoji.name == '👍' && user.id != msg.author.id) {
+                guild.fetchMember(user.id)
+                .then(member => {
+                    if (!member.roles.has(initialRole.id)) {
+                        member.addRole(initialRole).catch(err => {
+                            throw err;
+                        });
+                    }
+                });
+            }
+        });
+    })
 });
 
 client.on('message', (message) => {
@@ -37,3 +58,5 @@ client.on('message', (message) => {
 });
 
 client.login(process.env.DISCORD_TOKEN);
+
+module.exports = client;
