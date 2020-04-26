@@ -21,7 +21,7 @@ client.on('ready', () => {
     const guild = client.guilds.first();
     const initialRole = guild.roles.find(r => r.name === 'Initiated');
 
-    const rulesMsg = fetchMessageById(guild, '702955072899907617')
+    const rulesMsg = fetchMessageById(guild, process.env.RULES_MESSAGE)
     .then(msg => {
         const collector = msg.createReactionCollector((reaction, user) => {
             if (reaction.emoji.name == '👍' && user.id != msg.author.id) {
