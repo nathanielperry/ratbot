@@ -11,17 +11,19 @@ const numberEmojis = [
     "\u0039\u20E3", //9
 ];
 
-const throwCommandError = function(message) {
+const throwUserError = function(message) {
     throw {
-        name: 'commandError',
+        name: 'userError',
         message
     }
 }
 
-const getCommandAndArgs = function (message) {
+const getCommandAndArgs = function (message, prefix = process.env.PREFIX) {
+    if (!prefix) throw Error('Missing command prefix. Please specify prefix as second argument to commandHandler, or in .env file.');
+
     //Return object containing command (name of command) and args (list of arguments)
     const messageArray = message.content.split(' ');
-    const command = messageArray[0].substr(1);
+    const command = messageArray[0].replace(new RegExp(`^${prefix}`), '');
     const args = messageArray.slice(1);
 
     return {
@@ -79,6 +81,7 @@ const createMultiChoiceEmbedFields = function(options) {
 }
 
 const reactInSequence = async function(message, emojis) {
+    //Use reduce/promise magic to react to a message in sequence. 
     await emojis.reduce(
         (p, emoji) => p.then(() => message.react(emoji)),
         Promise.resolve(null)
@@ -87,6 +90,7 @@ const reactInSequence = async function(message, emojis) {
 }
 
 const sendControllerDM = function(user, options) {
+    //TODO: Refactor into DMController class to better encapsulate independant controllers
     //Send messages via DM and create new controller object
     /* 
     * Options: title (String), description (String), footer (String), commands (Array), buttons (Array),
@@ -178,7 +182,7 @@ const sendControllerDM = function(user, options) {
 }
 
 module.exports = {
-    throwCommandError,
+    throwUserError,
     getCommandAndArgs,
     fetchMessageById,
     reactInSequence,

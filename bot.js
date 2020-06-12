@@ -1,62 +1,51 @@
-
-require('dotenv').config({
-    path: `./config/.env.${process.env.NODE_ENV}`
-});
-
+const Middleware = require('./util/middleware');
 const Discord = require('discord.js');
-const commandController = require('./commandController');
-const { fetchMessageById } = require('./commandHelpers');
 
-const cmd = commandController();
-const client = new Discord.Client();
+class Bot {
+    constructor() {
+        this.client = new Discord.Client();
+        this.handlers = new Middleware();
 
-//Connect to servers
-client.on('ready', () => {
-    console.log(`Connected as ${client.user.tag}`);
-    console.log(`Servers: `);
-    client.guilds.forEach((guild) => {
-        console.log(` - ${guild.name}`);
-    });
-
-    const guild = client.guilds.first();
-    const initialRole = guild.roles.find(r => r.name === 'Initiated');
-
-    const rulesMsg = fetchMessageById(guild, process.env.RULES_MESSAGE)
-    .then(msg => {
-        const collector = msg.createReactionCollector((reaction, user) => {
-            if (reaction.emoji.name == '👍' && user.id != msg.author.id) {
-                guild.fetchMember(user.id)
-                .then(member => {
-                    if (!member.roles.has(initialRole.id)) {
-                        member.addRole(initialRole).catch(err => {
-                            throw err;
-                        });
-                    }
-                });
+        //Setup event listeners
+        this.client.on('ready', () => {
+            console.log(`Connected as ${this.client.user.tag}`);
+            console.log(`Servers: `);
+            this.client.guilds.forEach((guild) => {
+                console.log(` - ${guild.name}`);
+            });
+        });
+        
+        this.client.on('message', (message) => {
+            try {
+                this.handlers.run(message);
+            } catch (err) {
+                if (err.name === 'userError') {
+                    message.channel.send(err.message);
+                } else {
+                    message.channel.send(`Looks like there was an uncaught error. Ping your channel admin to let them know!`)
+                    console.error(err);
+                }
             }
         });
-    })
-});
-
-client.on('message', (message) => {
-    //Ignore bots including self.
-    if (message.author.bot) return;
-
-    //Process command if incoming message starts with '!'.
-    if (message.content.startsWith('!')){
-        try {
-            cmd.processCommand(message);
-        } catch(err) {
-            if (err.name === 'commandError') {
-                message.channel.send(err.message);
-            } else {
-                message.channel.send(`Looks like there was an uncaught error. Ping your channel admin to let them know!`)
-                console.error(err);
-            }
-        }
     }
-});
 
-client.login(process.env.DISCORD_TOKEN);
+    addMessageHandler(subHandlers) {
+        //Create new handler stack
+        const handler = new Middleware();
+        subHandlers.forEach(h => {
+            handler.use(h);
+        });
 
-module.exports = client;
+        //Add to main handler stack.
+        this.handlers.use((message, next) => {
+            handler.run(message);
+            next();
+        });
+    }
+
+    login() {
+        this.client.login(process.env.DISCORD_TOKEN);
+    }
+}
+
+module.exports = Bot;
