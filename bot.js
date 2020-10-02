@@ -11,8 +11,27 @@ class Bot {
             console.log(`Connected as ${this.client.user.tag}`);
             console.log(`Servers: `);
             this.client.guilds.forEach((guild) => {
+                //Log guild name
                 console.log(` - ${guild.name}`);
+
+                //Create reaction collector for rules acceptance
+                const rulesChannel = this.client.channels.get(process.env.RULES_CHANNEL);
+                rulesChannel.fetchMessage(process.env.RULES_MESSAGE)
+                .then(message => {
+                    const collector = message.createReactionCollector((reaction) => {
+                        return reaction.emoji.name === '👍';
+                    });
+    
+                    collector.on('collect', reaction => {
+                        guild.fetchMember(reaction.users.last())
+                        .then(member => {
+                            const role = (guild.roles.find(role => role.name === process.env.RULES_ROLE));
+                            member.addRole(role);
+                        });
+                    });
+                });
             });
+
         });
         
         this.client.on('message', (message) => {
