@@ -1,7 +1,9 @@
+const CommandList = require('./CommandList');
 const { throwUserError, fetchMessageById } = require('../util/commandHelpers');
 
-module.exports = {
-    repeat: {
+const commands = [
+    {
+        name: 'repeat',
         description: `Repeats message to given channel name.`,
         help: `
             Speak as the bot in any channel!
@@ -11,7 +13,7 @@ module.exports = {
         hide: true,
         run(message, arg, ...content) {
             const guild = message.channel.guild;
-            const targetChannel = guild.channels.find(channel => {
+            const targetChannel = guild.channels.cache.find(channel => {
                 //Find matching text only channel.
                 return channel.name.includes(arg) && channel.type === 'text';
             });
@@ -24,7 +26,8 @@ module.exports = {
             }
         }
     },
-    react: {
+    {
+        name: 'react',
         description: `Reacts to a given message id with a given emoji.`,
         help: `
             React to any message by inputting the message id, and the desired emoji.
@@ -45,4 +48,12 @@ module.exports = {
             });
         }
     }
+]
+
+class AdminCommands extends CommandList {
+    constructor(options) {
+        super(commands, options);
+    }
 }
+
+module.exports = AdminCommands;
