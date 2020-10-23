@@ -6,7 +6,7 @@ module.exports = class CommandList {
         this.commands = commands;
         this.options = setDefaults(options, {
             prefix: process.env.PREFIX,
-            adminRole: process.env.ADMINROLE || 'Admins',
+            adminRole: process.env.ADMIN_ROLE || 'admin',
         });
 
         this.prefix = this.options.prefix;

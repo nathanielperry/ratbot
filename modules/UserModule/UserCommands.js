@@ -78,7 +78,7 @@ const commands = [
             //TODO: Add confirmation prompt
             const results = await User.deleteMany({});
         }
-    }
+    },
 ];  
 
 module.exports = class UserCommands extends CommandList {
