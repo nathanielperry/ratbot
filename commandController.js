@@ -1,5 +1,5 @@
-const { throwCommandError, getCommandAndArgs } = require('./commandHelpers');
-const { commandGroups } = require('./config/command-mapping');
+import { throwCommandError, getCommandAndArgs } from './commandHelpers.js';
+import { commandGroups } from './config/command-mapping.js';
 
 const commandController = function () {
     return {
@@ -57,4 +57,4 @@ const commandController = function () {
     } 
 }
 
-module.exports = commandController;
+export default commandController;

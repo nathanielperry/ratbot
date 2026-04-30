@@ -1,17 +1,15 @@
-const _ = require('underscore');
+export function construct(proto, object) {
+    return Object.assign(Object.create(proto), object);
+}
 
-module.exports = {
-    construct(proto, object) {
-        return Object.assign(Object.create(proto), object);
-    },
-    
-    randInt(max) {
-        return Math.floor(Math.random() * Math.floor(max));
-    },
-    setDefaults(options, defaults) {
-        return _.defaults({}, _.clone(options), defaults);
-    },
-    constrainInt(min, max, int) {
-        return Math.floor(Math.max(min, Math.min(int, max)));
-    },
+export function randInt(max) {
+    return Math.floor(Math.random() * Math.floor(max));
+}
+
+export function setDefaults(options, defaults) {
+    return { ...defaults, ...options };
+}
+
+export function constrainInt(min, max, int) {
+    return Math.floor(Math.max(min, Math.min(int, max)));
 }

@@ -1,4 +1,4 @@
-const CommandList = require('../CommandList');
+import CommandList from '../CommandList.js';
 
 const commands = [
     {
@@ -19,7 +19,7 @@ const commands = [
     },
 ];
 
-module.exports = class PostCommand extends CommandList {
+export default class PostCommand extends CommandList {
     constructor(options) {
         super(commands, options);
     }

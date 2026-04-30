@@ -1,6 +1,6 @@
-const { randInt, constrainInt } = require('./../../../helpers');
-const { throwCommandError } = require('./../../../commandHelpers');
-const fs = require('fs');
+import { randInt, constrainInt } from './../../../helpers.js';
+import { throwCommandError } from './../../../commandHelpers.js';
+import fs from 'fs';
 
 let gameState = {
     characters: [],
@@ -177,7 +177,7 @@ const createCharacter = function(userID) {
     return characterObject;
 }
 
-module.exports = {
+export default {
     saveGameState,
     loadGameState,
     getCharacterByUserID,

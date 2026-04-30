@@ -1,5 +1,5 @@
-const CommandList = require('./CommandList');
-const { throwUserError, fetchMessageById } = require('../util/commandHelpers');
+import CommandList from './CommandList.js';
+import { throwUserError, fetchMessageById } from '../util/commandHelpers.js';
 
 const commands = [
     {
@@ -56,4 +56,4 @@ class AdminCommands extends CommandList {
     }
 }
 
-module.exports = AdminCommands;
+export default AdminCommands;

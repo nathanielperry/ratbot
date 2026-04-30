@@ -1,6 +1,6 @@
-const CommandList = require('../CommandList');
-const { throwUserError, getIdFromMention } = require('../../util/commandHelpers');
-const User = require('./User');
+import CommandList from '../CommandList.js';
+import { throwUserError, getIdFromMention } from '../../util/commandHelpers.js';
+import User from './User.js';
 
 const createUser = async function(message, userId) {
     const newUser = await User.createUser(userId);
@@ -81,7 +81,7 @@ const commands = [
     },
 ];  
 
-module.exports = class UserCommands extends CommandList {
+export default class UserCommands extends CommandList {
     constructor(options) {
         super(commands, options);
         this.User = User;

@@ -1,6 +1,6 @@
-const CommandList = require('./CommandList');
-const { throwUserError, sendControllerDM } = require('../util/commandHelpers');
-const luck = require('./commands/luck');
+import CommandList from './CommandList.js';
+import { throwUserError, sendControllerDM } from '../util/commandHelpers.js';
+import luck from './commands/luck.js';
 
 const commands = [
     {
@@ -60,4 +60,4 @@ class GlobalCommands extends CommandList {
     }
 }
 
-module.exports = GlobalCommands;
+export default GlobalCommands;

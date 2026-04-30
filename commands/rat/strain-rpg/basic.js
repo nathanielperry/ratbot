@@ -1,6 +1,6 @@
-const { randInt, constrainInt } = require('./../../../helpers');
-const { throwCommandError } = require('./../../../commandHelpers');
-const { getCharacterByUserID, createCharacter } = require('./strain');
+import { randInt, constrainInt } from './../../../helpers.js';
+import { throwCommandError } from './../../../commandHelpers.js';
+import { getCharacterByUserID, createCharacter } from './strain.js';
 
 const modifyBoon = function(message, type, args) {
     const rank = args[args.length - 1].match(/\d/) 
@@ -76,7 +76,7 @@ const skillTest = function(character, numDice, mod = 0, mode = 0) {
     return resultString;
 }
 
-module.exports = {
+export default {
     join: {
         description: `Create a new character in the current session.`,
         help: `

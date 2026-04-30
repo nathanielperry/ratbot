@@ -1,7 +1,7 @@
-const UserCommands = require('./UserCommands');
-const User = require('./User');
+import UserCommands from './UserCommands.js';
+import User from './User.js';
 
-module.exports = class UserModule {
+export default class UserModule {
     constructor(bot) {
         this.UserCommands = new UserCommands();
         this.User = User;

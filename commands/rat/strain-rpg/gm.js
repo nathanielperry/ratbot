@@ -1,5 +1,5 @@
-const { getCharacterByUserID, saveGameState, loadGameState } = require('./strain');
-const { throwCommandError } = require('./../../../commandHelpers');
+import { getCharacterByUserID, saveGameState, loadGameState } from './strain.js';
+import { throwCommandError } from './../../../commandHelpers.js';
 
 const getArgsWithMentionRemoved = function(args) {
     return args.filter(arg => !arg.match(/\<\@.+\>/));
@@ -13,7 +13,7 @@ const getMentionedUser = function(message) {
     return user;
 }
 
-module.exports = {
+export default {
     'set-name': {
         hide: true,
         run(message, ...args) {

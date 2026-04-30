@@ -1,9 +1,9 @@
-const Middleware = require('./util/middleware');
-const Discord = require('discord.js');
-const Database = require('./util/db');
-const CronJob = require('cron').CronJob;
-const dfns = require('date-fns');
-const events = require('./util/event');
+import Middleware from './util/middleware.js';
+import Discord, { GatewayIntentBits, Partials } from 'discord.js';
+import Database from './util/db.js';
+import { CronJob } from 'cron';
+import * as dfns from 'date-fns';
+import events from './util/event.js';
 
 //Temporary solution to catch promise errors.
 //TODO: Refactor error handling to account for async commands.
@@ -18,7 +18,17 @@ process.on('unhandledRejection', (err) => {
 
 class Bot {
     constructor() {
-        this.client = new Discord.Client();
+        this.client = new Discord.Client({
+            intents: [
+                GatewayIntentBits.Guilds,
+                GatewayIntentBits.GuildMessages,
+                GatewayIntentBits.MessageContent,
+                GatewayIntentBits.GuildMessageReactions,
+                GatewayIntentBits.DirectMessages,
+                GatewayIntentBits.DirectMessageReactions
+            ],
+            partials: [Partials.Message, Partials.Channel, Partials.Reaction]
+        });
         this.handlers = new Middleware();
         this.db = new Database(process.env.MONGODB);
 
@@ -30,26 +40,31 @@ class Bot {
                 console.log(` - ${guild.name}`);
 
                 //Create reaction collector for rules acceptance
-                const rulesChannel = this.client.channels.cache.get(process.env.RULES_CHANNEL);
-                rulesChannel.messages.fetch(process.env.RULES_MESSAGE)
-                .then(message => {
-                    const collector = message.createReactionCollector((reaction) => {
-                        return reaction.emoji.name === '👍';
-                    });
-    
-                    collector.on('collect', reaction => {
-                        guild.fetchMember(reaction.users.last())
-                        .then(member => {
-                            const role = (guild.roles.find(role => role.name === process.env.RULES_ROLE));
-                            member.addRole(role);
-                        });
-                    });
-                });
+                if (process.env.RULES_CHANNEL && process.env.RULES_MESSAGE) {
+                    const rulesChannel = this.client.channels.cache.get(process.env.RULES_CHANNEL);
+                    if (rulesChannel) {
+                        rulesChannel.messages.fetch(process.env.RULES_MESSAGE)
+                        .then(message => {
+                            const collector = message.createReactionCollector({ filter: (reaction) => {
+                                return reaction.emoji.name === '👍';
+                            }});
+            
+                            collector.on('collect', (reaction, user) => {
+                                if (user.bot) return;
+                                guild.members.fetch(user.id)
+                                .then(member => {
+                                    const role = guild.roles.cache.find(role => role.name === process.env.RULES_ROLE);
+                                    if (role) member.roles.add(role);
+                                });
+                            });
+                        }).catch(console.error);
+                    }
+                }
             });
             events.emit('bot-connected');
         });
         
-        this.client.on('message', (message) => {
+        this.client.on('messageCreate', (message) => {
             try {
                 this.handlers.run(message);
             } catch (err) {
@@ -106,4 +121,4 @@ class Bot {
     }
 }
 
-module.exports = Bot;
+export default Bot;

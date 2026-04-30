@@ -1,7 +1,7 @@
-const { setDefaults } = require('../util/helpers');
-const { getCommandAndArgs } = require('../util/commandHelpers');
+import { setDefaults } from '../util/helpers.js';
+import { getCommandAndArgs } from '../util/commandHelpers.js';
 
-module.exports = class CommandList {
+export default class CommandList {
     constructor(commands, options) {
         this.commands = commands;
         this.options = setDefaults(options, {

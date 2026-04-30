@@ -1,4 +1,4 @@
-const { throwUserError } = require('../util/commandHelpers');
+import { throwUserError } from '../util/commandHelpers.js';
 
 const rollDice = (diceString) => {
     const dieExpression = /(\d*)d(\d+)(!?)/;
@@ -44,7 +44,7 @@ const rollDice = (diceString) => {
     });
 }
 
-module.exports = (prefix = process.env.PREFIX) => {
+export default (prefix = process.env.PREFIX) => {
     const regex = new RegExp('^' + prefix + '(\\d+d\\d+|d\\d+)');
     return (message, next) => {
         if (regex.test(message.content)) {

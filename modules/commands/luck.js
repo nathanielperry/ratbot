@@ -1,6 +1,6 @@
-const { getCommandAndArgs } = require('../../util/commandHelpers');
+import { getCommandAndArgs } from '../../util/commandHelpers.js';
 
-module.exports = [
+export default [
     {
         name: 'flip',
         description: `Flip a coin.`,
@@ -24,13 +24,13 @@ module.exports = [
 
             if (arg === 'call') {
                 message.channel.send('Someone call it! e.g. "!call heads". You have 30 seconds.');
-                const collector = message.channel.createMessageCollector(msg => {
+                const collector = message.channel.createMessageCollector({ filter: msg => {
                     const { command, args } = getCommandAndArgs(msg);
                     return command === 'call' &&
                         (args[0] === 'heads' || 
                         args[0] === 'tails' ||
                         args[0] === 'side');
-                }, { time: 30000, errors: ['time'] });
+                }, time: 30000 });
 
                 collector.on('collect', msg => {
                     const { args } = getCommandAndArgs(msg);

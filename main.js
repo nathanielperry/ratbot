@@ -1,15 +1,16 @@
-const fs = require('fs');
-const events = require('./util/event');
-require('dotenv').config({
+import fs from 'fs';
+import events from './util/event.js';
+import dotenv from 'dotenv';
+dotenv.config({
     path: `./config/.env.${process.env.NODE_ENV}`
 });
 
-const Bot = require('./Bot');
+import Bot from './bot.js';
 const bot = new Bot();
 
 //Handlers & Commands
-const diceRoller = require('./modules/diceRoller');
-const { 
+import diceRoller from './modules/diceRoller.js';
+import { 
     onReject,
     ejectOnFail,
     ignoreBots,
@@ -19,13 +20,13 @@ const {
     excludeChannels, 
     excludeRoles,
     filterContent,
-} = require('./modules/filters');
+} from './modules/filters.js';
 
-const GlobalCommands = require('./modules/GlobalCommands');
-const AdminCommands = require('./modules/AdminCommands');
-const UserModule = require('./modules/UserModule/UserModule');
-const PostCommand = require('./modules/commands/post');
-const { requireEcon } = require('./modules/UserModule/UserFilters');
+import GlobalCommands from './modules/GlobalCommands.js';
+import AdminCommands from './modules/AdminCommands.js';
+import UserModule from './modules/UserModule/UserModule.js';
+import PostCommand from './modules/commands/post.js';
+import { requireEcon } from './modules/UserModule/UserFilters.js';
 
 const userModule = new UserModule(bot);
 //TODO: Separate event for bot-connect AND db-ready

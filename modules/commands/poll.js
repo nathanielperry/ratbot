@@ -1,5 +1,5 @@
-const { throwUserError, createMultiChoiceEmbedFields, reactInSequence, sendControllerDM } = require('../util/commandHelpers');
-const dateFns = require('date-fns');
+import { throwUserError, createMultiChoiceEmbedFields, reactInSequence, sendControllerDM } from '../util/commandHelpers.js';
+import dateFns from 'date-fns';
 
 const activePollUsers = [];
 let pollId = 0;
@@ -31,10 +31,10 @@ const generatePoll = function (author, channel, title, options, duration = 5 * 6
     }
 
     //Send message and react to it with options list
-    channel.send({ embed: poll.beginMessageEmbed })
+    channel.send({ embeds: [poll.beginMessageEmbed] })
     .then(async msg => {        
         //Create new reaction collector and await reactions
-        poll.collector = msg.createReactionCollector((reaction, user) => {
+        poll.collector = msg.createReactionCollector({ filter: (reaction, user) => {
             if (poll.alreadyVoted.includes(user.id)) {
                 //User already voted in this poll
                 //Reject reaction
@@ -46,7 +46,7 @@ const generatePoll = function (author, channel, title, options, duration = 5 * 6
                 //Collect reaction
                 return true;
             }
-        });
+        }});
 
         //Send controller for ending or extending poll
         poll.pollController = sendControllerDM(author, {
@@ -82,7 +82,7 @@ const generatePoll = function (author, channel, title, options, duration = 5 * 6
                     );
                 } else {
                     poll.beginMessageEmbed.footer.text = `Vote now! The poll will automatically close in ${dateFns.formatDistance(Date.now(), poll.closeDate)}.`;
-                    msg.edit({ embed: poll.beginMessageEmbed });
+                    msg.edit({ embeds: [poll.beginMessageEmbed] });
                 }
 
                 if (poll.collector.ended) {
@@ -127,7 +127,7 @@ const generatePoll = function (author, channel, title, options, duration = 5 * 6
     });
 }
 
-module.exports = {
+export default {
     poll: {
         description: `Create a poll for a group vote.`,
         help: `

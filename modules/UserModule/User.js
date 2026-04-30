@@ -1,5 +1,5 @@
-const mongoose = require('mongoose');
-const { constrainInt } = require('../../util/helpers');
+import mongoose from 'mongoose';
+import { constrainInt } from '../../util/helpers.js';
 mongoose.Promise = Promise;
 
 const MAXACTIVITY = 6;
@@ -68,4 +68,4 @@ UserSchema.statics.getUserById = function(userId) {
 }
 
 const User = mongoose.model('User', UserSchema);
-module.exports = User;
+export default User;
